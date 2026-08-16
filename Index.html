@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device Security</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#0b0d10;
+  color:#e8eaed;
+  font-family:Arial,sans-serif;
+  overflow:hidden;
+}
+
+#screen{
+  min-height:100vh;
+  padding:18px;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:15px;
+  border-bottom:1px solid #30343a;
+  font-size:12px;
+}
+
+.dot{
+  display:inline-block;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#fbbc04;
+  margin-right:6px;
+}
+
+.card{
+  margin-top:18px;
+  background:#15181c;
+  border:1px solid #30343a;
+  border-radius:12px;
+  padding:18px;
+}
+
+.device{
+  display:flex;
+  gap:14px;
+  align-items:center;
+}
+
+.phone{
+  width:38px;
+  height:55px;
+  border:2px solid #aaa;
+  border-radius:7px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.name{
+  font-size:18px;
+  font-weight:bold;
+}
+
+.muted{
+  color:#9aa0a6;
+  font-size:12px;
+  margin-top:4px;
+}
+
+.warning{
+  margin-top:18px;
+  padding:12px;
+  border-left:4px solid #fbbc04;
+  background:#201e16;
+  font-size:13px;
+}
+
+#status{
+  margin-top:20px;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.bar{
+  height:9px;
+  background:#292d32;
+  border-radius:8px;
+  overflow:hidden;
+  margin-top:12px;
+}
+
+#progress{
+  height:100%;
+  width:0%;
+  background:#4285f4;
+  transition:width .6s ease;
+}
+
+#percent{
+  text-align:right;
+  color:#9aa0a6;
+  font-size:11px;
+  margin-top:5px;
+}
+
+.logs{
+  height:230px;
+  overflow:hidden;
+  margin-top:18px;
+  background:#090b0d;
+  border:1px solid #272b30;
+  border-radius:8px;
+  padding:12px;
+  font-family:monospace;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.log{
+  color:#aeb4bb;
+}
+
+.warn{
+  color:#fbbc04;
+}
+
+.critical{
+  color:#ff6b6b;
+}
+
+#critical{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#140b0b;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  text-align:center;
+}
+
+.criticalBox{
+  width:100%;
+  max-width:430px;
+  padding:28px 15px;
+  border:1px solid #ff6b6b;
+  border-radius:12px;
+  background:#1b1010;
+  box-shadow:0 0 35px rgba(255,70,70,.25);
+}
+
+.criticalBox h1{
+  color:#ff6b6b;
+  font-size:29px;
+}
+
+.big{
+  font-size:19px;
+  margin:15px 0;
+}
+
+#final{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#111;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+}
+
+#final h1{
+  font-size:42px;
+}
+
+@keyframes shake{
+  0%{transform:translate(0)}
+  25%{transform:translate(2px,-1px)}
+  50%{transform:translate(-2px,1px)}
+  75%{transform:translate(1px,2px)}
+  100%{transform:translate(0)}
+}
+
+.shake{
+  animation:shake .08s infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div id="screen">
+
+<div class="header">
+  <span>DEVICE SECURITY</span>
+  <span><span class="dot"></span>SESSION ACTIVE</span>
+</div>
+
+<div class="card">
+
+<div class="device">
+
+<div class="phone">📱</div>
+
+<div>
+<div class="name">Puneet's Test Device</div>
+<div class="muted">Session ID: PX-74A9-21</div>
+</div>
+
+</div>
+
+<div class="warning" id="warning">
+⚠ Security verification required before session completion.
+</div>
+
+<div id="status">Initializing secure session...</div>
+
+<div class="bar">
+<div id="progress"></div>
+</div>
+
+<div id="percent">0%</div>
+
+<div class="logs" id="logs"></div>
+
+</div>
+
+</div>
+
+
+<div id="critical">
+
+<div class="criticalBox">
+
+<div>⚠ SECURITY EVENT</div>
+
+<h1>CRITICAL STATE</h1>
+
+<div class="big">Session verification failed</div>
+
+<div class="big">Emergency lockdown initiated</div>
+
+<p>Connection state requires manual termination.</p>
+
+<p id="criticalCount">10</p>
+
+</div>
+
+</div>
+
+
+<div id="final">
+
+<div>
+
+<h1>😂 PRANK!</h1>
+
+<p>Relax bro 😭</p>
+
+<p>This was a visual simulation.</p>
+
+<p>No device, files, accounts or personal data were accessed.</p>
+
+</div>
+
+</div>
+
+
+<script>
+
+const statusEl=document.getElementById("status");
+const progress=document.getElementById("progress");
+const percent=document.getElementById("percent");
+const logs=document.getElementById("logs");
+const warning=document.getElementById("warning");
+
+const stages=[
+"Establishing session...",
+"Verifying connection...",
+"Preparing simulated transfer...",
+"Generating simulated file index...",
+"Processing simulated documents...",
+"Processing simulated media...",
+"Checking simulated permissions...",
+"Final verification...",
+"Completing session..."
+];
+
+const fakeFiles=[
+"Photos_demo.jpg",
+"Documents_demo.pdf",
+"Downloads_demo.zip",
+"Contacts_demo.dat",
+"Messages_demo.db",
+"Videos_demo.mp4",
+"Notes_demo.txt",
+"Archive_demo.bin"
+];
+
+let step=0;
+let value=0;
+
+function addLog(text,type=""){
+  const line=document.createElement("div");
+  line.className="log "+type;
+  const time=new Date().toLocaleTimeString();
+  line.textContent="["+time+"] "+text;
+  logs.appendChild(line);
+  logs.scrollTop=logs.scrollHeight;
+}
+
+addLog("Session request received.");
+
+const timer=setInterval(()=>{
+
+  value+=10;
+
+  progress.style.width=value+"%";
+  percent.textContent=value+"%";
+
+  if(step<stages.length){
+
+    statusEl.textContent=stages[step];
+    addLog(stages[step]);
+
+    if(step>=3){
+      const file=fakeFiles[Math.floor(Math.random()*fakeFiles.length)];
+      addLog("SIMULATION: "+file);
+    }
+
+    step++;
+  }
+
+  if(value===50){
+    warning.innerHTML="⚠ Warning: simulated security verification taking longer than expected.";
+    warning.style.borderLeftColor="#fbbc04";
+  }
+
+  if(value===80){
+    warning.innerHTML="⚠ Elevated warning: simulated session requires final verification.";
+    warning.style.borderLeftColor="#ff6b6b";
+    addLog("WARNING: verification delay detected.","warn");
+  }
+
+  if(value>=100){
+
+    clearInterval(timer);
+
+    addLog("Simulation completed.","critical");
+
+    setTimeout(()=>{
+
+      document.getElementById("screen").style.display="none";
+
+      const critical=document.getElementById("critical");
+      critical.style.display="flex";
+      critical.classList.add("shake");
+
+      let c=10;
+      const cc=document.getElementById("criticalCount");
+
+      const countdown=setInterval(()=>{
+
+        c--;
+        cc.textContent=c;
+
+        if(c<=0){
+
+          clearInterval(countdown);
+          critical.classList.remove("shake");
+
+          setTimeout(()=>{
+
+            critical.style.display="none";
+            document.getElementById("final").style.display="flex";
+
+          },500);
+
+        }
+
+      },1000);
+
+    },1200);
+  }
+
+},850);
+
+</script>
+
+</body>
+</html>
